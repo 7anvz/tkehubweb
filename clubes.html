@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Clubes — ぎ TKEHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --primary: #FFD700;
+      --primary-dark: #e6b800;
+      --accent: #FF6B35;
+      --accent2: #7B61FF;
+      --bg-dark: #0D0F1A;
+      --bg-card: #161926;
+      --bg-card2: #1E2235;
+      --bg-surface: #252A42;
+      --text-main: #F0F2FF;
+      --text-muted: #8892B0;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-focus: rgba(255, 215, 0, 0.55);
+      --king: #FFD700;
+      --queen: #FF69B4;
+      --radius: 14px;
+      --font-display: 'Lilita One', cursive;
+      --font-body: 'Nunito', sans-serif;
+      --nav-h: 60px;
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-top: calc(var(--nav-h) + 28px);
+      padding-bottom: 90px;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(ellipse at 20% 20%, rgba(123, 97, 255, 0.05) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 80%, rgba(255, 107, 53, 0.05) 0%, transparent 60%);
+    }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 1000px;
+      height: var(--nav-h);
+      background: rgba(22, 25, 38, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 1000;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .navbar-logo {
+      font-family: var(--font-display);
+      font-size: 17px;
+      color: var(--primary);
+      text-decoration: none;
+      text-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+      white-space: nowrap;
+    }
+
+    .navbar-links {
+      display: flex;
+      align-items: center;
+      gap: 1px;
+      list-style: none;
+    }
+
+    .navbar-links a {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .navbar-links a:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .navbar-links a.active {
+      color: var(--primary);
+      background: rgba(255, 215, 0, 0.1);
+    }
+
+    .navbar-links .nav-icon {
+      font-size: 14px;
+    }
+
+    .navbar-links .nav-label {
+      display: inline;
+    }
+
+    /* ── LAYOUT ── */
+    .page-container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .page-header {
+      margin-bottom: 24px;
+      animation: fadeSlideIn 0.4s ease;
+    }
+
+    .page-header h1 {
+      font-family: var(--font-display);
+      font-size: 26px;
+      color: var(--primary);
+      text-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+    }
+
+    .page-header p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      animation: fadeSlideIn 0.4s ease;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      color: var(--text-main);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── MOVEMENT BANNER ── */
+    .movement-banner {
+      background: linear-gradient(135deg, rgba(123, 97, 255, 0.08), rgba(255, 107, 53, 0.05));
+      border: 1.5px solid rgba(123, 97, 255, 0.3);
+      border-radius: 14px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    #movementList {
+      max-height: 320px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(123, 97, 255, 0.4) transparent;
+    }
+
+    #movementList::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    #movementList::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    #movementList::-webkit-scrollbar-thumb {
+      background: rgba(123, 97, 255, 0.4);
+      border-radius: 4px;
+    }
+
+    .movement-banner-header {
+      background: rgba(123, 97, 255, 0.15);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #a78bfa;
+      border-bottom: 1px solid rgba(123, 97, 255, 0.2);
+    }
+
+    .movement-item {
+      padding: 11px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .movement-item:last-child {
+      border-bottom: none;
+    }
+
+    .movement-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+      line-height: 1.3;
+    }
+
+    .movement-text {
+      flex: 1;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .movement-text strong {
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .movement-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* ── SEARCH ── */
+    .search-bar {
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .search-bar input {
+      width: 100%;
+      padding: 11px 14px 11px 40px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      color: var(--text-main);
+      font-size: 14px;
+      font-family: var(--font-body);
+      transition: border-color 0.2s;
+    }
+
+    .search-bar input:focus {
+      outline: none;
+      border-color: var(--border-focus);
+    }
+
+    .search-bar .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 15px;
+      pointer-events: none;
+    }
+
+    /* Filter pill + highlight */
+    .match-highlight {
+      background: #fff7cc;
+      color: #5a3d00;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    /* Use site's standard select styles (copied from torneos) */
+    select.site-select,
+    select.filter-select {
+      width: auto;
+      min-width: 110px;
+      max-width: 75%;
+      height: 33px;
+      padding: 9px 10px 10px 10px;
+      background: rgb(89 94 125 / 29%);
+      border: 1.5px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      font-size: 11.1px;
+      font-family: 'Nunito';
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+      font-weight: 700;
+      position: absolute;
+      right: 8px;
+      top: 5px;
+    }
+
+    select.site-select:focus,
+    select.filter-select:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.12);
+      background: rgba(37, 42, 66, 1);
+    }
+
+    select.site-select:hover:not(:focus),
+    select.filter-select:hover:not(:focus) {
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    select.filter-select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238892B0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+      color: var(--text-main);
+    }
+
+    select.filter-select option {
+      background: #1E2235;
+      color: var(--text-main);
+    }
+
+    /* ── CLUB SECTION ── */
+    .club-section {
+      margin-bottom: 24px;
+    }
+
+    .club-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--bg-card2);
+      border-radius: 12px 12px 0 0;
+      border: 1px solid var(--border);
+      border-bottom: none;
+    }
+
+    .club-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .club-badge.king {
+      background: rgba(255, 215, 0, 0.12);
+      border: 1.5px solid rgba(255, 215, 0, 0.3);
+    }
+
+    .club-badge.queen {
+      background: rgba(255, 105, 180, 0.12);
+      border: 1.5px solid rgba(255, 105, 180, 0.3);
+    }
+
+    .club-badge.b {
+      background: rgba(99, 179, 237, 0.12);
+      border: 1.5px solid rgba(99, 179, 237, 0.3);
+    }
+
+    .club-badge.c {
+      background: rgba(72, 199, 142, 0.12);
+      border: 1.5px solid rgba(72, 199, 142, 0.3);
+    }
+
+    .club-badge.d {
+      background: rgba(251, 191, 36, 0.12);
+      border: 1.5px solid rgba(251, 191, 36, 0.3);
+    }
+
+    .club-badge.e {
+      background: rgba(159, 122, 234, 0.12);
+      border: 1.5px solid rgba(159, 122, 234, 0.3);
+    }
+
+    .club-name {
+      font-family: var(--font-display);
+      font-size: 17px;
+      flex: 1;
+    }
+
+    .club-count {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .club-body {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 0 0 12px 12px;
+      overflow: hidden;
+    }
+
+    /* ── PLAYER ROW ── */
+    .player-row {
+      display: flex;
+      align-items: center;
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      gap: 10px;
+      transition: background 0.15s;
+    }
+
+    .player-row:last-child {
+      border-bottom: none;
+    }
+
+    .player-row:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .player-rank {
+      font-family: var(--font-display);
+      font-size: 13px;
+      color: var(--text-muted);
+      min-width: 28px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .player-rank.gold {
+      color: #ffd700;
+    }
+
+    .player-rank.silver {
+      color: #c0c0c0;
+    }
+
+    .player-rank.bronze {
+      color: #cd7f32;
+    }
+
+    .player-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+    }
+
+    .player-avatar.king {
+      border-color: rgba(255, 215, 0, 0.4);
+      background: rgba(255, 215, 0, 0.08);
+    }
+
+    .player-avatar.queen {
+      border-color: rgba(255, 105, 180, 0.4);
+      background: rgba(255, 105, 180, 0.08);
+    }
+
+    .player-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .player-name {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: nowrap;
+      overflow: hidden;
+    }
+
+    .player-sub span {
+      white-space: nowrap;
+    }
+
+    .player-cups {
+      font-family: var(--font-display);
+      font-size: 13px;
+      color: var(--primary);
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .player-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-weight: 700;
+      transition: all 0.18s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #1a1400;
+    }
+
+    .btn-primary:hover {
+      background: #ffe033;
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1.5px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.28);
+    }
+
+    .btn-warn {
+      background: rgba(251, 191, 36, 0.12);
+      color: #fbbf24;
+      border: 1.5px solid rgba(251, 191, 36, 0.3);
+    }
+
+    .btn-warn:hover {
+      background: rgba(251, 191, 36, 0.22);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 11px;
+      border-radius: 7px;
+    }
+
+    /* ── PAGINATION ── */
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .pagination button {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--font-body);
+      transition: all 0.2s;
+    }
+
+    .pagination button:hover:not(:disabled) {
+      background: rgba(255, 215, 0, 0.1);
+      color: var(--primary);
+      border-color: rgba(255, 215, 0, 0.3);
+    }
+
+    .pagination button:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .pagination .page-info {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(10px);
+      z-index: 3000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-content {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 420px;
+      max-height: 88vh;
+      overflow-y: auto;
+      animation: scaleIn 0.2s ease;
+      position: relative;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+    }
+
+    .modal-close-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: none;
+      color: var(--text-muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .modal-body button:not(.modal-close-btn) {
+      min-height: 40px;
+      padding: 10px 18px !important;
+    }
+
+    .modal-close-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .modal-body {
+      padding: 18px 20px 22px;
+    }
+
+    .modal-img {
+      width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      border-radius: 10px;
+      display: block;
+      margin-bottom: 14px;
+      background: var(--bg-surface);
+    }
+
+    .qr-display {
+      text-align: center;
+      padding: 16px 0;
+    }
+
+    .qr-display img {
+      max-width: 220px;
+      max-height: 220px;
+      border-radius: 12px;
+      border: 3px solid var(--primary);
+      display: block;
+      margin: 0 auto 10px;
+    }
+
+    /* ── CONFIRM MODAL ── */
+    .confirm-msg {
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .btn-group {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 9999;
+      white-space: nowrap;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .toast.success {
+      border-color: rgba(74, 222, 128, 0.4);
+      color: #4ade80;
+    }
+
+    .toast.error {
+      border-color: rgba(248, 113, 113, 0.4);
+      color: #f87171;
+    }
+
+    /* ── EMPTY ── */
+    .empty-state {
+      text-align: center;
+      padding: 32px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .empty-icon {
+      font-size: 40px;
+      margin-bottom: 10px;
+    }
+
+    /* ── SEARCH RESULT HIGHLIGHT ── */
+    .search-highlight {
+      background: rgba(255, 215, 0, 0.12);
+      border-radius: 6px;
+    }
+
+    /* ── FAB ── */
+    .fab {
+      position: fixed;
+      bottom: 24px;
+      right: 20px;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #1a1400;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      box-shadow: 0 4px 20px rgba(255, 215, 0, 0.45);
+      z-index: 500;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .fab:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 28px rgba(255, 215, 0, 0.55);
+    }
+
+    .fab svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.94);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* ── SPINNER ── */
+
+    /* ── LOADING OVERLAY ── */
+    .page-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 40px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .page-loading .spinner {
+      width: 24px;
+      height: 24px;
+      border-width: 3px;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 22px;
+      height: 22px;
+      border: 2px solid rgba(255, 215, 0, 0.2);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .navbar-links .nav-label {
+        display: none;
+      }
+
+      .navbar-links .nav-label {
+        display: none;
+      }
+
+      .navbar-links a {
+        padding: 8px 10px;
+        font-size: 11px;
+        flex-direction: column;
+        gap: 0;
+      }
+
+      .navbar-links .nav-icon {
+        font-size: 18px;
+      }
+
+      .player-row {
+        flex-wrap: wrap;
+      }
+
+      .player-actions {
+        width: 100%;
+        justify-content: flex-end;
+        margin-top: 6px;
+      }
+
+      @media (max-width: 380px) {
+        .navbar-links a {
+          padding: 5px 4px;
+        }
+      }
+    }
+
+    .yo-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #1a1400;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 7px;
+      border-radius: 20px;
+      margin-left: 6px;
+      vertical-align: middle;
+      letter-spacing: .3px;
+    }
+
+    .club-member-row.es-yo {
+      border-color: rgba(255, 215, 0, 0.45) !important;
+      background: rgba(255, 215, 0, 0.06) !important;
+    }
+
+    .yo-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #1a1400;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 7px;
+      border-radius: 20px;
+      margin-left: 6px;
+      vertical-align: middle;
+      letter-spacing: .3px;
+    }
+
+    .es-yo {
+      border-color: rgba(255, 215, 0, 0.45) !important;
+      background: rgba(255, 215, 0, 0.06) !important;
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="navbar-logo">ぎ TKEHub</a>
+    <ul class="navbar-links">
+      <li><a href="index.html"><span class="nav-icon">👤</span><span class="nav-label"> Perfil</span></a></li>
+      <li><a href="clubes.html"><span class="nav-icon">🏛</span><span class="nav-label"> Clubes</span></a></li>
+      <li><a href="torneos.html"><span class="nav-icon">🏆</span><span class="nav-label"> Torneos</span></a></li>
+      <li><a href="noticias.html"><span class="nav-icon">📢</span><span class="nav-label"> Anuncios</span></a></li>
+      <li><a href="desafios.html"><span class="nav-icon">🎯</span><span class="nav-label"> Desafíos</span></a></li>
+      <li><a href="ranking.html"><span class="nav-icon">🥇</span><span class="nav-label"> Ranking</span></a></li>
+      <li><a href="sorteos.html"><span class="nav-icon">🎲</span><span class="nav-label"> Sorteos</span></a></li>
+      <li><a href="admin-perfiles.html" id="navAdminLink"><span class="nav-icon">🛡</span><span class="nav-label">
+            Admin</span></a></li>
+      <li><a href="changelogs.html"><span class="nav-icon">📋</span><span class="nav-label"> Changelog</span></a></li>
+    </ul>
+  </nav>
+
+  <div class="page-container">
+    <div class="page-header">
+      <h1>🏛 Clubes</h1>
+      <p>Jugadores organizados por club, ordenados por copas.</p>
+    </div>
+
+    <!-- Movement Banner -->
+    <div class="movement-banner" id="movementBanner" style="display:none;">
+      <div class="movement-banner-header">📣 Movimientos recientes</div>
+      <div id="movementList"></div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Buscar jugador por nombre, código o club…">
+      <select id="searchFilter" class="site-select filter-select">
+        <option value="all">Todos</option>
+        <option value="club">Clubes</option>
+        <option value="nombre">Nombre</option>
+        <option value="codigo">Código</option>
+        <option value="copas">Copas</option>
+      </select>
+    </div>
+
+    <!-- Clubs container -->
+    <div id="clubsContainer">
+      <div class="empty-state">
+        <div class="spinner"></div>
+        <p style="margin-top:14px;">Cargando clubes…</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ── FIREBASE CONFIG ─────────────────────────────────────
+    const firebaseConfig = {
+      apiKey: "AIzaSyCwK1JjeABHh38j88cFpjTPmLWbUil9P1o",
+      authDomain: "tkehub-17984.firebaseapp.com",
+      projectId: "tkehub-17984",
+      storageBucket: "tkehub-17984.firebasestorage.app",
+      messagingSenderId: "592173972706",
+      appId: "1:592173972706:web:3a11ee92007e1959b1b2bb",
+      measurementId: "G-7V01C54F8S"
+    };
+
+    let db = null;
+    function initFirebase() {
+      if (typeof firebase === 'undefined') { console.error('Firebase not loaded'); return; }
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+
+      // Activar caché offline para ahorrar en cuota de lectura
+      db.enablePersistence({ synchronizeTabs: true })
+        .catch(function (err) {
+          if (err.code == 'failed-precondition') {
+            console.warn('La caché offline no sirve en múltiples pestañas a la vez');
+          } else if (err.code == 'unimplemented') {
+            console.warn('El navegador no soporta almacenamiento local');
+          }
+        });
+    }
+
+    const COL = { players: 'players', news: 'news', settings: 'settings' };
+
+    async function fsGetAll(c) { const s = await db.collection(c).get(); return s.docs.map(d => ({ id: d.id, ...d.data() })); }
+    async function fsGet(c, id) { const d = await db.collection(c).doc(id).get(); return d.exists ? { id: d.id, ...d.data() } : null; }
+    async function fsSet(c, id, data) { await db.collection(c).doc(id).set(data, { merge: true }); }
+    async function fsAdd(c, data) { const r = await db.collection(c).add({ ...data, createdAt: firebase.firestore.FieldValue.serverTimestamp() }); return r.id; }
+    async function fsDelete(c, id) { await db.collection(c).doc(id).delete(); }
+
+    // ── AUTH ─────────────────────────────────────────────────
+    function isAdmin() { return sessionStorage.getItem('tkehub_admin') === 'yes'; }
+    async function hashPassword(pass) {
+      const enc = new TextEncoder().encode(pass);
+      const buf = await crypto.subtle.digest('SHA-256', enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    async function getAdminHash() {
+      try {
+        const doc = await fsGet(COL.settings, 'admin');
+        if (doc && doc.passHash) return doc.passHash;
+        return await hashPassword('admin123');
+      } catch (e) { return await hashPassword('admin123'); }
+    }
+
+    // ── CLUBS CONFIG ─────────────────────────────────────────
+    const CLUBS = [
+      { key: 'The King Editions', label: 'The King Editions', emoji: '🇨🇱', cls: 'king', tier: 1 },
+      { key: 'The Queens Editions', label: 'The Queens Editions', emoji: '👑', cls: 'queen', tier: 1 },
+      { key: 'The King Editions B', label: 'The King Editions B', emoji: '🇦🇷', cls: 'b', tier: 2 },
+      { key: 'The King Editions C', label: 'The King Editions C', emoji: '🇨🇴', cls: 'c', tier: 3 },
+      { key: 'The King Editions D', label: 'The King Editions D', emoji: '🇵🇪', cls: 'd', tier: 4 },
+      { key: 'The King Editions E', label: 'The King Editions E', emoji: '🇻🇪', cls: 'e', tier: 5 },
+      { key: 'The King Editions C', label: 'The King Editions C', emoji: '🇨🇴', cls: 'c', tier: 3 },
+      { key: 'The King Editions D', label: 'The King Editions D', emoji: '🇵🇪', cls: 'd', tier: 4 },
+      { key: 'The King Editions E', label: 'The King Editions E', emoji: '🇻🇪', cls: 'e', tier: 5 },
+    ];
+
+    // Ensure CLUBS have unique keys (dedupe duplicates caused by legacy entries)
+    function dedupeClubs() {
+      const seen = new Set();
+      const unique = [];
+      CLUBS.forEach(c => {
+        const k = (c.key || c.label || '').toString().trim();
+        if (!k) return;
+        if (!seen.has(k)) {
+          seen.add(k);
+          unique.push(Object.assign({}, c, { key: k, label: (c.label || k) }));
+        } else {
+          // merge emoji if missing
+          const ex = unique.find(u => u.key === k);
+          if (ex && !ex.emoji && c.emoji) ex.emoji = c.emoji;
+        }
+      });
+      CLUBS.length = 0;
+      unique.forEach(u => CLUBS.push(u));
+    }
+
+    dedupeClubs();
+
+    // Tier order for ascend/descend
+    const KING_LADDER = ['The King Editions', 'The King Editions B', 'The King Editions C', 'The King Editions D', 'The King Editions E'];
+
+    // cls map for badge styling (used when rebuilding CLUBS from Firestore)
+    const CLS_FOR_TIER = ['king', 'queen', 'b', 'c', 'd', 'e', 'b', 'c', 'd', 'e'];
+
+    async function refreshClubsFromFirestore() {
+      try {
+        const doc = await db.collection('settings').doc('clubs_list').get();
+        if (doc.exists && Array.isArray(doc.data().clubs) && doc.data().clubs.length) {
+          const raw = doc.data().clubs;
+          const entries = raw.map((c, idx) => {
+            if (typeof c === 'string') return { key: c, label: c, emoji: '' };
+            return { key: c.key || c.label || '', label: c.label || c.key || '', emoji: c.emoji || '' };
+          }).filter(e => e.key);
+          const newClubs = entries.map((entry, idx) => {
+            const existing = CLUBS.find(c => c.key === entry.key || c.label === entry.label);
+            if (existing) {
+              // copy emoji if available
+              existing.emoji = entry.emoji || existing.emoji || '';
+              return existing;
+            }
+            return { key: entry.key, label: entry.label, emoji: entry.emoji || '', cls: CLS_FOR_TIER[idx % CLS_FOR_TIER.length], tier: idx + 1 };
+          });
+          CLUBS.length = 0; newClubs.forEach(c => CLUBS.push(c));
+          // ensure no duplicate keys after loading from Firestore
+          dedupeClubs();
+          const kings = entries.map(e => e.label).filter(n => !n.toLowerCase().includes('queen'));
+          if (kings.length) { KING_LADDER.length = 0; kings.forEach(k => KING_LADDER.push(k)); }
+        }
+      } catch (e) { console.warn('refreshClubsFromFirestore:', e); }
+    }
+
+    // Save clubs order (array of club objects) to Firestore (preserves emoji)
+    async function saveClubsOrder(arr) {
+      try {
+        // store as objects with key,label,emoji
+        const seen = new Set();
+        const payload = [];
+        arr.forEach(c => {
+          const k = (c.key || c.label || '').toString().trim();
+          if (!k) return;
+          if (!seen.has(k)) { seen.add(k); payload.push({ key: k, label: c.label || k, emoji: c.emoji || '' }); }
+        });
+        await fsSet(COL.settings, 'clubs_list', { clubs: payload });
+        _cachedClubs = null;
+      } catch (e) { console.warn('saveClubsOrder error', e); }
+    }
+
+    async function moveClubUp(key) {
+      const idx = CLUBS.findIndex(c => c.key === key);
+      if (idx <= 0) return;
+      const tmp = CLUBS[idx - 1]; CLUBS[idx - 1] = CLUBS[idx]; CLUBS[idx] = tmp;
+      await saveClubsOrder(CLUBS);
+      renderAllClubs();
+    }
+
+    async function moveClubDown(key) {
+      const idx = CLUBS.findIndex(c => c.key === key);
+      if (idx === -1 || idx >= CLUBS.length - 1) return;
+      const tmp = CLUBS[idx + 1]; CLUBS[idx + 1] = CLUBS[idx]; CLUBS[idx] = tmp;
+      await saveClubsOrder(CLUBS);
+      renderAllClubs();
+    }
+
+    function resolveClubKey(rawClub) {
+      if (!rawClub) return 'Ninguno';
+      const norm = String(rawClub).trim();
+      const lower = norm.toLowerCase();
+      // prefer exact matches (key or label)
+      let found = CLUBS.find(c => { const ck = String(c.key || '').trim(); const cl = String(c.label || '').trim(); return ck === norm || cl === norm; });
+      if (!found) {
+        // try case-insensitive exact
+        found = CLUBS.find(c => { const ck = String(c.key || '').trim().toLowerCase(); const cl = String(c.label || '').trim().toLowerCase(); return ck === lower || cl === lower; });
+      }
+      // do NOT use includes-based matching to avoid substring collisions (e.g. 'The King Editions' vs 'The King Editions B')
+      return found ? found.key : norm;
+    }
+
+    const PER_PAGE = 10;
+    let _players = [];
+    let _searchQuery = '';
+    let _pages = {}; // clubKey → current page index
+    let _searchFilter = 'all';
+
+    function normalizeText(s) {
+      if (!s) return '';
+      try {
+        // normalize, remove diacritics, remove punctuation, collapse spaces
+        return String(s).toLowerCase()
+          .normalize('NFD')
+          .replace(/\p{Diacritic}/gu, '')
+          .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      } catch (e) {
+        return String(s).toLowerCase().replace(/[\u0300-\u036f]/g, '').replace(/[^0-9a-zA-Z\s]/g, ' ').replace(/\s+/g, ' ').trim();
+      }
+    }
+
+    function _tokensFromQuery(q) {
+      if (!q) return [];
+      const stop = new Set(['the', 'a', 'an', 'of', 'de', 'la', 'el', 'los', 'las', 'y', 'and', 'para', 'por', 'en']);
+      const toks = normalizeText(q).split(' ').filter(Boolean);
+      const filtered = toks.filter(t => !stop.has(t));
+      return filtered.length ? filtered : toks;
+    }
+
+    function _tokensMatch(text, tokens) {
+      if (!tokens || tokens.length === 0) return false;
+      const t = normalizeText(text);
+      return tokens.every(tok => t.includes(tok));
+    }
+
+    function highlightMatch(text, tokens) {
+      if (!tokens || tokens.length === 0) return text;
+      const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const normFull = normalizeText(text);
+
+      // Build a map: normIndex → origIndex (start of orig char that produced this norm char)
+      // Also build the reverse: origIndex → normIndex start
+      const origChars = Array.from(text); // handles surrogate pairs
+      // For each original char, record what normalized string it produces and cumulative norm index
+      const origToNormStart = []; // origToNormStart[i] = norm index before char i expands
+      let nCursor = 0;
+      origChars.forEach((ch, i) => {
+        origToNormStart[i] = nCursor;
+        nCursor += normalizeText(ch).length;
+      });
+      origToNormStart[origChars.length] = nCursor; // sentinel
+
+      // Find all token match ranges in normalized text
+      const ranges = [];
+      tokens.forEach(tok => {
+        if (!tok) return;
+        let start = 0;
+        while (true) {
+          const idx = normFull.indexOf(tok, start);
+          if (idx === -1) break;
+          ranges.push([idx, idx + tok.length]);
+          start = idx + tok.length;
+        }
+      });
+      if (ranges.length === 0) return esc(text);
+
+      // Merge overlapping/adjacent ranges
+      ranges.sort((a, b) => a[0] - b[0]);
+      const merged = [];
+      ranges.forEach(r => {
+        if (!merged.length || r[0] >= merged[merged.length - 1][1]) merged.push([r[0], r[1]]);
+        else merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], r[1]);
+      });
+
+      // Map norm ranges back to orig char ranges
+      // For a norm range [sN, eN] find the orig chars whose norm output overlaps [sN, eN)
+      function normRangeToOrigRange(sN, eN) {
+        let oStart = -1, oEnd = -1;
+        for (let i = 0; i <= origChars.length; i++) {
+          const nStart = origToNormStart[i];
+          const nEnd = i < origChars.length ? origToNormStart[i + 1] : nCursor;
+          // char i covers norm indices [nStart, nEnd)
+          if (oStart === -1 && nEnd > sN) oStart = i;
+          if (nStart < eN) oEnd = i + 1;
+        }
+        return [Math.max(0, oStart), Math.min(origChars.length, oEnd)];
+      }
+
+      let result = '';
+      let oPos = 0;
+      merged.forEach(([sN, eN]) => {
+        const [oS, oE] = normRangeToOrigRange(sN, eN);
+        // copy chars before this match
+        for (let i = oPos; i < oS; i++) result += esc(origChars[i]);
+        // wrap match chars
+        let capture = '';
+        for (let i = oS; i < oE; i++) capture += esc(origChars[i]);
+        result += '<span class="match-highlight">' + capture + '</span>';
+        oPos = oE;
+      });
+      // remaining
+      for (let i = oPos; i < origChars.length; i++) result += esc(origChars[i]);
+      return result;
+    }
+
+    // ── TOAST ────────────────────────────────────────────────
+    function showToast(msg, type = 'success') {
+      const ex = document.querySelector('.toast'); if (ex) ex.remove();
+      const t = document.createElement('div'); t.className = 'toast ' + type;
+      t.textContent = (type === 'success' ? '✓ ' : '✕ ') + msg;
+      document.body.appendChild(t);
+      setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity 0.3s'; setTimeout(() => t.remove(), 300); }, 2800);
+    }
+
+    // ── MODAL ────────────────────────────────────────────────
+    function openModal(buildFn) {
+      const overlay = document.createElement('div'); overlay.className = 'modal-overlay';
+      const content = document.createElement('div'); content.className = 'modal-content';
+      overlay.appendChild(content); document.body.appendChild(overlay);
+      overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+      buildFn(overlay, content); return overlay;
+    }
+    function makeCloseBtn(overlay) {
+      const btn = document.createElement('button'); btn.className = 'modal-close-btn'; btn.textContent = '✕';
+      btn.addEventListener('click', () => overlay.remove()); return btn;
+    }
+    function makeModalHeader(overlay, title) {
+      const h = document.createElement('div'); h.className = 'modal-header';
+      const t = document.createElement('span'); t.className = 'modal-header-title'; t.textContent = title;
+      h.appendChild(t); h.appendChild(makeCloseBtn(overlay)); return h;
+    }
+    function safeConfirm(msg, onYes) {
+      openModal((overlay, content) => {
+        content.appendChild(makeModalHeader(overlay, '⚠️ Confirmar'));
+        const body = document.createElement('div'); body.className = 'modal-body';
+        const p = document.createElement('p'); p.className = 'confirm-msg'; p.textContent = msg;
+        const row = document.createElement('div'); row.className = 'btn-group';
+        const bN = document.createElement('button'); bN.className = 'btn btn-secondary'; bN.textContent = 'Cancelar'; bN.addEventListener('click', () => overlay.remove());
+        const bY = document.createElement('button'); bY.className = 'btn btn-danger'; bY.textContent = 'Confirmar';
+        bY.addEventListener('click', () => { overlay.remove(); onYes(); });
+        row.appendChild(bN); row.appendChild(bY); body.appendChild(p); body.appendChild(row); content.appendChild(body);
+      });
+    }
+
+    // ── PARSE COPAS ──────────────────────────────────────────
+    function parseCopas(v) {
+      if (!v) return 0;
+      const s = String(v).replace(/[^\d.]/g, '');
+      const n = parseFloat(s);
+      if (String(v).toLowerCase().includes('k')) return Math.round(n * 1000);
+      return Math.round(n);
+    }
+
+    // ── FORMAT RELATIVE TIME ─────────────────────────────────
+    function relTime(ts) {
+      if (!ts) return '';
+      const diff = (Date.now() - ts) / 1000;
+      if (diff < 60) return 'hace un momento';
+      if (diff < 3600) return 'hace ' + Math.floor(diff / 60) + 'm';
+      if (diff < 86400) return 'hace ' + Math.floor(diff / 3600) + 'h';
+      return 'hace ' + Math.floor(diff / 86400) + 'd';
+    }
+
+    // ── MOVEMENTS (realtime) ─────────────────────────────────
+    function startMovementsListener() {
+      const banner = document.getElementById('movementBanner');
+      const list = document.getElementById('movementList');
+
+      db.collection(COL.news)
+        .orderBy('createdAt', 'desc')
+        .limit(10)
+        .onSnapshot(snap => {
+          const items = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .filter(d => ['ascenso', 'descenso', 'expulsion', 'bienvenida', 'reincorporacion'].includes(d._type));
+
+          list.innerHTML = '';
+          if (items.length === 0) { banner.style.display = 'none'; return; }
+          banner.style.display = '';
+
+          items.forEach(item => {
+            const div = document.createElement('div'); div.className = 'movement-item';
+            const icon = document.createElement('span'); icon.className = 'movement-icon';
+            const iconMap = { ascenso: '⬆️', descenso: '⬇️', expulsion: '🚫', bienvenida: '🎉', reincorporacion: '♻️' };
+            icon.textContent = iconMap[item._type] || '📣';
+
+            const textWrap = document.createElement('div');
+            const textLine = document.createElement('div'); textLine.className = 'movement-text';
+            // Build expulsion text if detalles is empty
+            let movText = item.detalles || '';
+            if (!movText && item._type === 'expulsion') {
+              const nm = item._targetPlayer || item._playerName || 'Jugador';
+              movText = `<strong>${nm}</strong> fue expulsado de la comunidad TKEHub.`;
+            }
+            if (!movText) movText = item.titulo || '';
+            textLine.innerHTML = movText;
+
+            const timeLine = document.createElement('div'); timeLine.className = 'movement-time';
+            const ts = item.createdAt && item.createdAt.toMillis ? item.createdAt.toMillis() : 0;
+            timeLine.textContent = relTime(ts);
+
+            textWrap.appendChild(textLine);
+            textWrap.appendChild(timeLine);
+            div.appendChild(icon);
+            div.appendChild(textWrap);
+            if (isAdmin()) {
+              const actWrap = document.createElement('div'); actWrap.style.cssText = 'display:flex;gap:4px;flex-shrink:0;margin-left:auto;';
+              if (item._type === 'expulsion' && item._playerId) {
+                const btnReinc = document.createElement('button');
+                btnReinc.className = 'btn-secondary btn-sm'; btnReinc.style.cssText = 'font-size:10px;padding:4px 8px;';
+                btnReinc.textContent = '♻️ Reinc.'; btnReinc.title = 'Reincorporar jugador';
+                btnReinc.addEventListener('click', () => {
+                  openModal((ov, ct) => {
+                    ct.appendChild(makeModalHeader(ov, '♻️ Reincorporar'));
+                    const bd = document.createElement('div'); bd.className = 'modal-body';
+                    const pg = document.createElement('p'); pg.style.cssText = 'font-size:13px;margin-bottom:12px;'; pg.textContent = 'Selecciona el club para ' + (item._targetPlayer || 'jugador') + ':';
+                    const sel = document.createElement('select');
+                    sel.style.cssText = 'width:100%; margin-bottom:18px; padding:10px 14px; background:var(--bg-surface); border:1.5px solid var(--border); border-radius:10px; color:var(--text-main); font-size:14px; font-family:var(--font-body); outline:none; -webkit-appearance:none; appearance:none; cursor:pointer;';
+                    // Utilize the globally loaded CLUBS array if available, fallback to basic list
+                    const cList = (typeof CLUBS !== 'undefined' && CLUBS.length > 0) ? CLUBS.map(c => c.key || c) : ['The King Editions', 'The King Editions B', 'The King Editions C', 'The King Editions D', 'The King Editions E', 'The Queens Editions'];
+                    cList.forEach(cl => { const op = new Option(cl, cl); sel.appendChild(op); });
+                    const br = document.createElement('div'); br.className = 'btn-group';
+                    const bc = document.createElement('button'); bc.className = 'btn btn-secondary'; bc.textContent = 'Cancelar'; bc.addEventListener('click', () => ov.remove());
+                    const bs = document.createElement('button'); bs.className = 'btn btn-primary'; bs.textContent = 'Reincorporar';
+                    bs.addEventListener('click', async () => {
+                      bs.disabled = true; bs.textContent = '...';
+                      try {
+                        await fsSet(COL.players, item._playerId, { status: 'active', club: sel.value, warnedAt: null });
+                        const det = `<strong>${item._targetPlayer || 'Jugador'}</strong> ha sido <strong>reincorporado</strong> y se une al club <strong>${sel.value}</strong>.`;
+                        await fsAdd(COL.news, { _type: 'reincorporacion', _playerId: item._playerId, titulo: 'Reincorporación', detalles: det, imagen: '', fecha: new Date().toISOString() });
+                        await fsDelete(COL.news, item.id);
+                        ov.remove(); showToast('Reincorporado');
+                      } catch (e) { showToast('Error', 'error'); bs.disabled = false; bs.textContent = 'Reincorporar'; }
+                    });
+                    br.appendChild(bc); br.appendChild(bs);
+                    bd.appendChild(pg); bd.appendChild(sel); bd.appendChild(br); ct.appendChild(bd);
+                  });
+                });
+                actWrap.appendChild(btnReinc);
+              }
+              const btnDel = document.createElement('button');
+              btnDel.className = 'btn-danger btn-sm'; btnDel.style.cssText = 'flex-shrink:0;padding:4px 8px;font-size:11px;';
+              btnDel.textContent = '🗑';
+              btnDel.addEventListener('click', () => fsDelete(COL.news, item.id).then(() => showToast('Eliminado')).catch(e => showToast('Error', 'error')));
+              actWrap.appendChild(btnDel);
+              div.appendChild(actWrap);
+            }
+            list.appendChild(div);
+          });
+        }, err => console.warn('movements listener:', err));
+    }
+
+    // ── PUBLISH MOVEMENT NEWS ─────────────────────────────────
+    async function publishMovement(type, playerName, fromClub, toClub) {
+      let titulo = '', detalles = '', emoji = '';
+      if (type === 'ascenso') {
+        emoji = '⬆️'; titulo = 'Ascenso';
+        detalles = `<strong>${playerName}</strong> ha ascendido del club <strong>${fromClub}</strong> al club <strong>${toClub}</strong>.`;
+      } else if (type === 'descenso') {
+        emoji = '⬇️'; titulo = 'Descenso';
+        detalles = `<strong>${playerName}</strong> ha descendido del club <strong>${fromClub}</strong> al club <strong>${toClub}</strong>.`;
+      } else if (type === 'bienvenida') {
+        emoji = '🎉'; titulo = 'Bienvenida';
+        detalles = `¡Le damos la <strong>bienvenida</strong> a <strong>${playerName}</strong> a nuestra comunidad! Se unirá al club <strong>${toClub}</strong>.`;
+      } else if (type === 'reincorporacion') {
+        emoji = '♻️'; titulo = 'Reincorporación';
+        detalles = `<strong>${playerName}</strong> ha sido <strong>reincorporado</strong> y se une al club <strong>${toClub}</strong>.`;
+      } else {
+        emoji = '🚨'; titulo = 'Expulsión';
+        detalles = `<strong>${playerName}</strong> ha sido expulsado del club <strong>${fromClub}</strong>${toClub ? ' y ha descendido al club <strong>' + toClub + '</strong>' : ''}.`;
+      }
+      await fsAdd(COL.news, { _type: type, titulo, detalles, imagen: '', fecha: new Date().toISOString() });
+    }
+
+    // ── ASCEND PLAYER ─────────────────────────────────────────
+    async function ascendPlayer(player) {
+      const playerKey = resolveClubKey(player.club);
+      // Use current CLUBS ordering to determine the next club above
+      const currentIdx = CLUBS.findIndex(c => c.key === playerKey);
+      if (currentIdx === -1) { showToast('Club no encontrado', 'error'); return; }
+      if (currentIdx <= 0) { showToast('Ya está en el club más alto', 'error'); return; }
+      const newClubKey = CLUBS[currentIdx - 1].key;
+      const fromClub = CLUBS[currentIdx].label || CLUBS[currentIdx].key;
+      const toClubLabel = CLUBS[currentIdx - 1].label || CLUBS[currentIdx - 1].key;
+      safeConfirm(`¿Ascender a ${player.nombre} de "${fromClub}" a "${toClubLabel}"?`, async () => {
+        try {
+          await fsSet(COL.players, player.id, { club: newClubKey });
+          await publishMovement('ascenso', player.nombre, fromClub, toClubLabel);
+          showToast(`${player.nombre} ascendido a ${toClubLabel}`);
+        } catch (e) { showToast('Error: ' + (e.message || e), 'error'); }
+      });
+    }
+
+    // ── DESCEND PLAYER ────────────────────────────────────────
+    async function descendPlayer(player) {
+      const playerKey = resolveClubKey(player.club);
+      // Use current CLUBS ordering to determine the next club below
+      const currentIdx = CLUBS.findIndex(c => c.key === playerKey);
+      if (currentIdx === -1) { showToast('Club no encontrado', 'error'); return; }
+      const isLast = currentIdx >= CLUBS.length - 1;
+      if (isLast) {
+        safeConfirm(`${player.nombre} está en el club más bajo (${CLUBS[currentIdx].label || CLUBS[currentIdx].key}). ¿Expulsar y marcar como sin club hasta que se abra el siguiente club?`, async () => {
+          try {
+            await fsSet(COL.players, player.id, { club: 'Ninguno' });
+            await publishMovement('expulsion', player.nombre, CLUBS[currentIdx].label || CLUBS[currentIdx].key, null);
+            showToast(`${player.nombre} expulsado del club`);
+          } catch (e) { showToast('Error: ' + (e.message || e), 'error'); }
+        });
+      } else {
+        const newClubKey = CLUBS[currentIdx + 1].key;
+        const fromClubLabel = CLUBS[currentIdx].label || CLUBS[currentIdx].key;
+        const toClubLabel = CLUBS[currentIdx + 1].label || CLUBS[currentIdx + 1].key;
+        safeConfirm(`¿Descender a ${player.nombre} de "${fromClubLabel}" a "${toClubLabel}"?`, async () => {
+          try {
+            await fsSet(COL.players, player.id, { club: newClubKey });
+            await publishMovement('descenso', player.nombre, fromClubLabel, toClubLabel);
+            showToast(`${player.nombre} descendido a ${toClubLabel}`);
+          } catch (e) { showToast('Error: ' + (e.message || e), 'error'); }
+        });
+      }
+    }
+
+    // ── QR MODAL ─────────────────────────────────────────────
+    function showQrModal(player) {
+      openModal((overlay, content) => {
+        content.appendChild(makeModalHeader(overlay, '📷 QR — ' + player.nombre));
+        const body = document.createElement('div'); body.className = 'modal-body';
+        body.style.textAlign = 'center';
+        const qrSrc = player.qrUrl || player.qrCode || '';
+        // normalize stored field
+        if (qrSrc) {
+          player.qrUrl = qrSrc;
+          // Big QR image
+          const img = document.createElement('img');
+          img.src = player.qrUrl; img.alt = 'QR ' + player.nombre;
+          img.style.cssText = 'width:100%;max-width:320px;border-radius:14px;border:2px solid var(--primary);display:block;margin:0 auto 12px;box-shadow:0 4px 24px rgba(0,0,0,0.4);';
+          img.onerror = () => { img.style.display = 'none'; const p = document.createElement('p'); p.style.cssText = 'color:var(--text-muted);'; p.textContent = 'No se pudo cargar el QR.'; body.insertBefore(p, img.nextSibling); };
+          body.appendChild(img);
+
+          // Label
+          const lbl = document.createElement('p'); lbl.style.cssText = 'font-size:12px;color:var(--text-muted);margin-bottom:16px;';
+          lbl.textContent = 'Escanea para agregar a ' + player.nombre + ' en Brawl Stars';
+          body.appendChild(lbl);
+
+          // Action buttons row
+          const btns = document.createElement('div'); btns.style.cssText = 'display:flex;gap:10px;justify-content:center;flex-wrap:wrap;';
+
+          // Download button (only for http(s) links)
+          const isHttp = typeof player.qrUrl === 'string' && /^https?:\/\//i.test(player.qrUrl);
+          const btnDl = document.createElement(isHttp ? 'a' : 'button');
+          if (isHttp) { btnDl.href = player.qrUrl; btnDl.download = 'QR_' + player.nombre + '.png'; btnDl.target = '_blank'; }
+          btnDl.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:10px;background:rgba(255,215,0,0.12);color:var(--primary);border:1.5px solid rgba(255,215,0,0.35);font-size:13px;font-weight:700;text-decoration:none;cursor:pointer;font-family:var(--font-body);';
+          btnDl.innerHTML = isHttp ? '⬇️ Descargar' : '⬇️ Descargar (URL necesaria)';
+          if (!isHttp) btnDl.disabled = true;
+          btns.appendChild(btnDl);
+
+          // Share / copy link button — copy only if it's an external http(s) URL
+          const btnShare = document.createElement('button'); btnShare.type = 'button';
+          btnShare.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:10px;background:rgba(123,97,255,0.12);color:#a78bfa;border:1.5px solid rgba(123,97,255,0.35);font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font-body);';
+          btnShare.innerHTML = '🔗 Compartir link';
+          btnShare.addEventListener('click', async () => {
+            try {
+              if (!isHttp) { showToast('Sube una URL directa (https://...). No se copiarán data: URLs', 'error'); return; }
+              if (navigator.share) { await navigator.share({ title: "QR de " + player.nombre, url: player.qrUrl }); }
+              else { await navigator.clipboard.writeText(player.qrUrl); btnShare.innerHTML = "✓ ¡Link copiado!"; setTimeout(() => btnShare.innerHTML = "🔗 Compartir link", 2000); }
+            } catch (e) { try { await navigator.clipboard.writeText(player.qrUrl); btnShare.innerHTML = "✓ ¡Link copiado!"; setTimeout(() => btnShare.innerHTML = "🔗 Compartir link", 2000); } catch (e2) { showToast("Copia el link manualmente", "error"); } }
+          });
+          btns.appendChild(btnShare);
+
+          body.appendChild(btns);
+        } else {
+          const p = document.createElement('p'); p.style.cssText = 'text-align:center;color:var(--text-muted);padding:20px 0;font-size:14px;';
+          p.textContent = 'Este jugador no ha subido su código QR aún.'; body.appendChild(p);
+        }
+        content.appendChild(body);
+      });
+    }
+
+    // ── RENDER CLUBS ─────────────────────────────────────────
+    function getFilteredPlayers() {
+      if (!_searchQuery) return _players;
+      const qNorm = normalizeText(_searchQuery);
+
+      // If the query matches a known club label/key, include all players resolved to that club
+      const tokensForClubMatch = _tokensFromQuery(_searchQuery);
+      const matchedClubKeys = CLUBS.filter(c => {
+        return tokensForClubMatch.length ? (_tokensMatch(c.key, tokensForClubMatch) || _tokensMatch(c.label, tokensForClubMatch)) : (normalizeText(c.key).includes(qNorm) || normalizeText(c.label).includes(qNorm));
+      }).map(c => c.key);
+
+      // Numeric query (copas)
+      const numericQuery = /^\d+$/.test(qNorm);
+      const numericValue = numericQuery ? parseInt(qNorm, 10) : NaN;
+
+      return _players.filter(p => {
+        if (p.status === 'expelled') return false;
+        const tokens = _tokensFromQuery(_searchQuery);
+        const nameNorm = normalizeText(p.nombre);
+        const codeNorm = normalizeText(p.codigo);
+        const clubFieldNorm = normalizeText(p.club);
+        const nameMatch = tokens.length ? _tokensMatch(p.nombre, tokens) : nameNorm.includes(qNorm);
+        const codeMatch = tokens.length ? _tokensMatch(p.codigo, tokens) : codeNorm.includes(qNorm);
+        const clubFieldMatch = tokens.length ? _tokensMatch(p.club, tokens) : clubFieldNorm.includes(qNorm);
+        const resolvedKey = resolveClubKey(p.club || 'Ninguno');
+        const resolvedMatch = matchedClubKeys.includes(resolvedKey);
+        const cups = parseCopas(p.copas);
+        const cupsMatch = numericQuery ? (cups >= numericValue) : false;
+
+        switch (_searchFilter) {
+          case 'club': return clubFieldMatch || resolvedMatch;
+          case 'nombre': return nameMatch;
+          case 'codigo': return codeMatch;
+          case 'copas': return cupsMatch;
+          default: return nameMatch || codeMatch || clubFieldMatch || resolvedMatch || cupsMatch;
+        }
+      });
+    }
+
+    function renderRankBadge(rank) {
+      const cls = rank === 1 ? 'gold' : rank === 2 ? 'silver' : rank === 3 ? 'bronze' : '';
+      const icon = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '#' + rank;
+      return { cls, icon };
+    }
+
+    function renderClub(clubCfg, clubPlayers, searchMode) {
+      const section = document.createElement('div'); section.className = 'club-section';
+
+      // Header
+      const hdr = document.createElement('div'); hdr.className = 'club-header';
+      const badgeEl = document.createElement('div'); badgeEl.className = 'club-badge ' + clubCfg.cls; badgeEl.textContent = clubCfg.emoji;
+      const nameEl = document.createElement('div'); nameEl.className = 'club-name';
+      // no longer highlighting text matches
+      nameEl.textContent = clubCfg.label || clubCfg.key;
+      const countEl = document.createElement('div'); countEl.className = 'club-count'; countEl.textContent = clubPlayers.length + ' jugador' + (clubPlayers.length !== 1 ? 'es' : '');
+      hdr.appendChild(badgeEl); hdr.appendChild(nameEl); hdr.appendChild(countEl);
+      if (isAdmin()) {
+        const ctrl = document.createElement('div'); ctrl.style.display = 'flex'; ctrl.style.gap = '6px'; ctrl.style.marginLeft = 'auto';
+        const up = document.createElement('button'); up.className = 'btn btn-sm btn-secondary'; up.textContent = '↑'; up.title = 'Mover arriba';
+        up.addEventListener('click', () => moveClubUp(clubCfg.key));
+        const down = document.createElement('button'); down.className = 'btn btn-sm btn-secondary'; down.textContent = '↓'; down.title = 'Mover abajo';
+        down.addEventListener('click', () => moveClubDown(clubCfg.key));
+        ctrl.appendChild(up); ctrl.appendChild(down); hdr.appendChild(ctrl);
+      }
+      section.appendChild(hdr);
+
+      const body = document.createElement('div'); body.className = 'club-body';
+
+      if (clubPlayers.length === 0) {
+        const empty = document.createElement('div'); empty.className = 'empty-state'; empty.innerHTML = '<div class="empty-icon">🏜️</div><p>Sin jugadores</p>';
+        body.appendChild(empty); section.appendChild(body); return section;
+      }
+
+      const pageKey = clubCfg.key;
+      if (!_pages[pageKey]) _pages[pageKey] = 0;
+
+      // Pagination slice
+      const currentPage = Math.max(0, _pages[pageKey] || 0);
+      const startIdx = searchMode ? 0 : currentPage * PER_PAGE;
+      const endIdx = searchMode ? clubPlayers.length : Math.min(clubPlayers.length, startIdx + PER_PAGE);
+      const pagePlayers = searchMode ? clubPlayers : clubPlayers.slice(startIdx, endIdx);
+
+      pagePlayers.forEach((p, idx) => {
+        const globalRank = clubPlayers.indexOf(p) + 1;
+        const row = document.createElement('div'); row.className = 'player-row';
+
+        // Rank
+        const { cls: rankCls, icon: rankIcon } = renderRankBadge(globalRank);
+        const rankEl = document.createElement('div'); rankEl.className = 'player-rank ' + rankCls; rankEl.textContent = rankIcon;
+
+        // Avatar
+        const ac = p.edition === 'king' ? 'king' : p.edition === 'queen' ? 'queen' : '';
+        const ai = p.edition === 'king' ? '👑' : p.edition === 'queen' ? '💎' : '👤';
+        const avatar = document.createElement('div'); avatar.className = 'player-avatar ' + ac; avatar.textContent = ai;
+
+        // Info
+        const myCodigo = (localStorage.getItem('tkehub_my_codigo') || '').toUpperCase().replace('#', '');
+        const pCodigo2 = (p.codigo || '').toUpperCase().replace('#', '');
+        const esYo = myCodigo && pCodigo2 && myCodigo === pCodigo2;
+        const info = document.createElement('div'); info.className = 'player-info';
+        const nameDiv = document.createElement('div'); nameDiv.className = 'player-name';
+        nameDiv.textContent = p.nombre || '—';
+        if (esYo) { const yoBadge = document.createElement('span'); yoBadge.className = 'yo-badge'; yoBadge.textContent = 'Yo'; nameDiv.appendChild(yoBadge); row.classList.add('es-yo'); }
+        const sub = document.createElement('div'); sub.className = 'player-sub';
+        if (p.codigo) { const s = document.createElement('span'); s.style.cssText = 'font-family:monospace;font-size:10px;'; s.textContent = p.codigo; sub.appendChild(s); }
+        if (p.prestigios) { const sep = document.createElement('span'); sep.textContent = '·'; sub.appendChild(sep); const s = document.createElement('span'); s.textContent = '⭐ ' + p.prestigios; sub.appendChild(s); }
+        info.appendChild(nameDiv); info.appendChild(sub);
+
+        // Cups
+        const cups = document.createElement('div'); cups.className = 'player-cups'; cups.textContent = '🏆 ' + (p.copas || '—');
+
+        // Actions
+        const actions = document.createElement('div'); actions.className = 'player-actions';
+
+        // Ver perfil
+        const profileUrl = 'https://brawlytix.com/profile/' + (p.codigo || '').replace('#', '');
+        const btnProfile = document.createElement('a'); btnProfile.href = profileUrl; btnProfile.target = '_blank';
+        btnProfile.className = 'btn btn-secondary btn-sm'; btnProfile.textContent = '👤'; btnProfile.title = 'Ver perfil en Brawlytix';
+        btnProfile.style.textDecoration = 'none';
+        actions.appendChild(btnProfile);
+
+        // Ver QR
+        const btnQr = document.createElement('button'); btnQr.className = 'btn btn-secondary btn-sm'; btnQr.textContent = '📷'; btnQr.title = 'Ver código QR';
+        btnQr.addEventListener('click', () => showQrModal(p));
+        actions.appendChild(btnQr);
+
+        // Show ascend/descend buttons for everyone (except top/bottom)
+        const playerKey = resolveClubKey(p.club);
+        const clubIdx = CLUBS.findIndex(c => c.key === playerKey);
+        if (isAdmin()) {
+          // Only show ascend if the player's club exists in CLUBS and is not the first (top)
+          if (clubIdx > 0) {
+            const btnUp = document.createElement('button'); btnUp.className = 'btn btn-warn btn-sm'; btnUp.textContent = '⬆'; btnUp.title = 'Ascender';
+            btnUp.addEventListener('click', () => ascendPlayer(p));
+            actions.appendChild(btnUp);
+          }
+          // Only show descend if club exists and is not the last
+          if (clubIdx !== -1 && clubIdx < CLUBS.length - 1) {
+            const btnDown = document.createElement('button'); btnDown.className = 'btn btn-danger btn-sm'; btnDown.textContent = '⬇'; btnDown.title = 'Descender';
+            btnDown.addEventListener('click', () => descendPlayer(p));
+            actions.appendChild(btnDown);
+          }
+        }
+
+        row.appendChild(rankEl); row.appendChild(avatar); row.appendChild(info);
+        row.appendChild(cups); row.appendChild(actions);
+        body.appendChild(row);
+      });
+
+      // Pagination controls
+      if (!searchMode && clubPlayers.length > PER_PAGE) {
+        const pgRow = document.createElement('div'); pgRow.className = 'pagination';
+        pgRow.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;padding:16px 0 10px; border-top: 1px solid var(--border); margin-top: 8px;';
+
+        const totalPages = Math.ceil(clubPlayers.length / PER_PAGE);
+        const btnP = document.createElement('button'); btnP.className = 'btn-secondary btn-sm'; btnP.textContent = '← Anterior';
+        if (currentPage === 0) btnP.style.visibility = 'hidden';
+        btnP.addEventListener('click', () => { _pages[pageKey] = currentPage - 1; renderAllClubs(); });
+
+        const info = document.createElement('span'); info.style.cssText = 'font-size:12px;color:var(--text-muted);';
+        info.textContent = `Pág ${currentPage + 1} / ${totalPages}`;
+
+        const btnN = document.createElement('button'); btnN.className = 'btn-secondary btn-sm'; btnN.textContent = 'Siguiente →';
+        if (currentPage >= totalPages - 1) btnN.style.visibility = 'hidden';
+        btnN.addEventListener('click', () => { _pages[pageKey] = currentPage + 1; renderAllClubs(); });
+
+        pgRow.appendChild(btnP); pgRow.appendChild(info); pgRow.appendChild(btnN);
+        body.appendChild(pgRow);
+      }
+
+      section.appendChild(body);
+      return section;
+    }
+
+    function renderAllClubs() {
+      const container = document.getElementById('clubsContainer');
+      container.innerHTML = '';
+      const filtered = getFilteredPlayers();
+      const searchMode = !!_searchQuery;
+      // Group and render
+      if (searchMode) {
+        // In search mode, build club groups from filtered players so newly created clubs appear
+        const clubsMap = new Map();
+        filtered.forEach(p => {
+          if (p.status === 'expelled') return;
+          const key = resolveClubKey(p.club || 'Ninguno');
+          if (!clubsMap.has(key)) clubsMap.set(key, { clubKey: key, players: [] });
+          clubsMap.get(key).players.push(p);
+        });
+
+        // compute matched clubs by normalized query so we can force-empty render
+        const tokens = _tokensFromQuery(_searchQuery);
+        const matchedClubKeys = CLUBS.filter(c => {
+          return tokens.length ? (_tokensMatch(c.key, tokens) || _tokensMatch(c.label, tokens)) : (normalizeText(c.key).includes(normalizeText(_searchQuery)) || normalizeText(c.label).includes(normalizeText(_searchQuery)));
+        }).map(c => c.key);
+
+        if (clubsMap.size === 0 && matchedClubKeys.length === 0) {
+          container.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><p>No se encontraron jugadores para "' + _searchQuery + '"</p></div>';
+          return;
+        }
+
+        // Render in the order of CLUBS first, then any unknown clubs alphabetically.
+        // Also, if the query matches a club label/key, show that club even if it has no players.
+        const rendered = new Set();
+
+        CLUBS.forEach(clubCfg => {
+          const hasPlayers = clubsMap.has(clubCfg.key);
+          const groupPlayers = hasPlayers ? clubsMap.get(clubCfg.key).players.sort((a, b) => parseCopas(b.copas) - parseCopas(a.copas)) : [];
+          // render if it has players or if it matches the search query explicitly
+          if (hasPlayers || matchedClubKeys.includes(clubCfg.key)) {
+            container.appendChild(renderClub(clubCfg, groupPlayers, searchMode));
+            rendered.add(clubCfg.key);
+          }
+        });
+
+        // Remaining clubs (not in CLUBS) that have players
+        const remaining = Array.from(clubsMap.keys()).filter(k => !rendered.has(k)).sort();
+        remaining.forEach(k => {
+          const unknownClubPlayers = clubsMap.get(k).players.sort((a, b) => parseCopas(b.copas) - parseCopas(a.copas));
+          const fallbackCfg = { key: k, label: k, emoji: '', cls: 'b' };
+          container.appendChild(renderClub(fallbackCfg, unknownClubPlayers, searchMode));
+        });
+        return;
+      }
+
+      // Default (not search): render all configured CLUBS in order — show empty club sections too
+      CLUBS.forEach(clubCfg => {
+        const clubPlayers = filtered
+          .filter(p => (resolveClubKey(p.club || 'Ninguno')) === clubCfg.key && (p.status !== 'expelled'))
+          .sort((a, b) => parseCopas(b.copas) - parseCopas(a.copas));
+        container.appendChild(renderClub(clubCfg, clubPlayers, searchMode));
+      });
+    }
+
+    // ── INIT ─────────────────────────────────────────────────
+    function setActiveNav() {
+      const page = location.pathname.split('/').pop() || 'index.html';
+      document.querySelectorAll('.navbar-links a').forEach(a => { if (a.getAttribute('href') === page) a.classList.add('active'); });
+    }
+
+    function injectFAB() {
+      const fab = document.createElement('a'); fab.href = 'guia.html'; fab.className = 'fab'; fab.title = 'Guía TKEHub';
+      fab.innerHTML = `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><line x1="10" y1="7" x2="16" y2="7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="10" y1="11" x2="16" y2="11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+      document.body.appendChild(fab);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initFirebase(); setActiveNav(); injectFAB();
+
+      const pCont = document.querySelector('.page-container');
+      if (db && pCont) {
+        // Bloqueo de página pero manteniendo movimientos
+        db.collection('settings').doc('pagesConfig').get().then(snap => {
+          const cfg = snap.exists ? snap.data() : {};
+          if (cfg.clubes === false && !isAdmin()) {
+            startPageLogic(true);
+          } else {
+            startPageLogic(false);
+          }
+        }).catch(e => startPageLogic(false));
+      } else {
+        startPageLogic(false);
+      }
+
+      function startPageLogic(blocked) {
+        // Los movimientos recientes siempre se escuchan
+        startMovementsListener();
+
+        if (blocked) {
+          const searchBar = document.querySelector('.search-bar'); if (searchBar) searchBar.style.display = 'none';
+          const cc = document.getElementById('clubsContainer'); if (cc) cc.style.display = 'none';
+
+          const pContainerEl = document.querySelector('.page-container');
+          if (pContainerEl) {
+            const maint = document.createElement('div'); maint.className = 'card';
+            maint.style.cssText = 'text-align:center; padding: 40px 20px; margin-top: 10px;';
+            maint.innerHTML = '<div style="font-size:40px; margin-bottom:10px;">🚧</div><h2 style="color:var(--primary); font-family:var(--font-display); margin-bottom:10px;">Inhabilitada</h2><p style="color:var(--text-muted); font-size:14px;">El administrador ha ocultado la lista de clubes.</p>';
+            pContainerEl.appendChild(maint);
+          }
+          return; // detener listeners de clubes
+        }
+
+        if (db) {
+          refreshClubsFromFirestore().finally(() => renderAllClubs());
+          db.collection('settings').doc('clubs_list').onSnapshot(snap => {
+            refreshClubsFromFirestore().then(() => renderAllClubs()).catch(() => renderAllClubs());
+          }, err => console.warn('clubs_list listener:', err));
+
+          try {
+            let renderTimer = null;
+            db.collection(COL.players)
+              .select('nombre', 'codigo', 'copas', 'prestigios', 'club', 'edition', 'qrUrl', 'status')
+              .onSnapshot(snap => {
+                _players = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                if (renderTimer) clearTimeout(renderTimer);
+                renderTimer = setTimeout(() => { renderAllClubs(); renderTimer = null; }, 120);
+              }, err => console.error('players listener:', err));
+          } catch (e) {
+            db.collection(COL.players).onSnapshot(snap => {
+              _players = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+              renderAllClubs();
+            }, err => console.error('players listener fallback:', err));
+          }
+        } else {
+          renderAllClubs();
+        }
+
+        let searchTimer;
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+          searchInput.addEventListener('input', function () {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => { _searchQuery = this.value.trim(); renderAllClubs(); }, 250);
+          });
+        }
+        const sf = document.getElementById('searchFilter');
+        if (sf) {
+          sf.addEventListener('change', function () { _searchFilter = this.value; renderAllClubs(); });
+          if (searchInput) searchInput.style.paddingRight = '140px';
+        }
+      }
+
+      // Admin nav shortcut
+      const navLink = document.getElementById('navAdminLink');
+      if (navLink) navLink.addEventListener('click', function (e) {
+        if (isAdmin()) return;
+        const page = location.pathname.split('/').pop() || 'index.html';
+        if (page === 'admin-perfiles.html') return;
+        e.preventDefault();
+        // simple admin check inline
+        openModal((overlay, content) => {
+          content.appendChild(makeModalHeader(overlay, '🔐 Acceso Admin'));
+          const body = document.createElement('div'); body.className = 'modal-body';
+          const g = document.createElement('div'); g.style.marginBottom = '14px;';
+          const lbl = document.createElement('label'); lbl.style.cssText = 'font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-muted);display:block;margin-bottom:7px;'; lbl.textContent = 'Contraseña';
+          const inp = document.createElement('input'); inp.type = 'password'; inp.style.cssText = 'width:100%;padding:10px 14px;background:var(--bg-surface);border:1.5px solid var(--border);border-radius:10px;color:var(--text-main);font-size:16px;font-family:var(--font-body);';
+          g.appendChild(lbl); g.appendChild(inp); body.appendChild(g);
+          const row = document.createElement('div'); row.className = 'btn-group';
+          const bC = document.createElement('button'); bC.className = 'btn btn-secondary'; bC.textContent = 'Cancelar'; bC.addEventListener('click', () => overlay.remove());
+          const bOK = document.createElement('button'); bOK.className = 'btn btn-primary'; bOK.textContent = 'Entrar';
+          bOK.addEventListener('click', async () => {
+            const h = await hashPassword(inp.value);
+            const correct = await getAdminHash();
+            if (h === correct) { sessionStorage.setItem('tkehub_admin', 'yes'); overlay.remove(); showToast('Admin activo'); renderAllClubs(); }
+            else showToast('Contraseña incorrecta', 'error');
+          });
+          inp.addEventListener('keydown', e => { if (e.key === 'Enter') bOK.click(); });
+          row.appendChild(bC); row.appendChild(bOK); body.appendChild(row); content.appendChild(body);
+          setTimeout(() => inp.focus(), 80);
+        });
+      });
+    });
+  </script>
+</body>
+
+</html>
